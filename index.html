@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IRONFORGE — Premium Gym</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#0a0a08;
+  --cream:#f0ece0;
+  --red:#d94f2b;
+  --red2:#ff6b42;
+  --dim:#1a1a16;
+  --gray:#6b6b60;
+  --light:#c8c4b0;
+}
+
+html{scroll-behavior:smooth;overflow-x:hidden;}
+
+body{
+  background:var(--bg);
+  color:var(--cream);
+  font-family:'Cabinet Grotesk',sans-serif;
+  cursor:auto;
+  overflow-x:hidden;
+}
+
+/* CURSOR */
+#cur{
+  display:none;
+  position:fixed;width:8px;height:8px;
+  background:var(--red);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:width .2s,height .2s,background .2s;
+}
+#cur-ring{
+  display:none;
+  position:fixed;width:40px;height:40px;
+  border:1px solid rgba(217,79,43,0.4);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:width .3s,height .3s,border-color .3s;
+}
+body:has(a:hover) #cur,body:has(button:hover) #cur{width:16px;height:16px;}
+body:has(a:hover) #cur-ring,body:has(button:hover) #cur-ring{
+  width:60px;height:60px;border-color:rgba(217,79,43,0.7);
+}
+
+/* UNIFIED RUNNER LOADER */
+#loader{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;opacity:1;visibility:visible;
+  transition:opacity 0.4s ease,visibility 0.4s;
+}
+#loader.hidden{opacity:0;visibility:hidden;}
+.runner-box{width:100px;height:100px;display:flex;align-items:center;justify-content:center;}
+.runner-svg{width:80px;height:80px;stroke:var(--red);stroke-width:4;fill:none;stroke-linecap:round;}
+.r-leg-f{animation:r-f 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-leg-b{animation:r-b 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-arm-f{animation:s-f 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-arm-b{animation:s-b 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-body{animation:bob 0.3s infinite alternate ease-in-out;}
+@keyframes r-f{0%{transform:rotate(-35deg);}100%{transform:rotate(45deg);}}
+@keyframes r-b{0%{transform:rotate(45deg);}100%{transform:rotate(-35deg);}}
+@keyframes s-f{0%{transform:rotate(50deg);}100%{transform:rotate(-40deg);}}
+@keyframes s-b{0%{transform:rotate(-40deg);}100%{transform:rotate(50deg);}}
+@keyframes bob{from{transform:translateY(0);}to{transform:translateY(3px);}}
+.loader-msg{margin-top:24px;font-family:'Cabinet Grotesk',sans-serif;font-size:11px;letter-spacing:5px;color:var(--red);text-transform:uppercase;}
+
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:28px 60px;
+  background:linear-gradient(to bottom,rgba(10,10,8,0.92),rgba(10,10,8,0.5),transparent);
+  backdrop-filter:blur(10px);
+}
+.nav-logo{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:18px;
+  letter-spacing:4px;text-transform:uppercase;
+  color:var(--cream);text-decoration:none;
+  text-shadow:0 2px 16px rgba(0,0,0,0.45);
+}
+.nav-links{
+  display:flex;gap:18px;list-style:none;
+  padding:10px 16px;
+  border:1px solid rgba(240,236,224,0.1);
+  border-radius:999px;
+  background:rgba(10,10,8,0.42);
+}
+.nav-links a{
+  display:block;
+  font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(240,236,224,0.82);
+  text-decoration:none;opacity:1;
+  padding:10px 14px;
+  border-radius:999px;
+  transition:background .2s,color .2s,box-shadow .2s;
+}
+.nav-links a:hover{
+  color:var(--cream);
+  background:rgba(217,79,43,0.18);
+  box-shadow:inset 0 0 0 1px rgba(217,79,43,0.28);
+}
+.nav-join{
+  font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--cream);
+  opacity:1;background:rgba(217,79,43,0.18);border:1px solid rgba(217,79,43,0.45);
+  padding:12px 18px;border-radius:999px;
+  cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
+}
+.nav-join:hover{
+  background:var(--red);
+  border-color:var(--red);
+  transform:translateY(-1px);
+}
+.nav-toggle{
+  display:none;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:1px solid rgba(240,236,224,0.14);
+  background:rgba(10,10,8,0.55);
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:5px;
+  cursor:pointer;
+}
+.nav-toggle span{
+  width:18px;
+  height:2px;
+  border-radius:999px;
+  background:var(--cream);
+  transition:transform .25s ease,opacity .25s ease;
+}
+nav.menu-open .nav-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+nav.menu-open .nav-toggle span:nth-child(2){opacity:0;}
+nav.menu-open .nav-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.page-pop{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(10,10,8,0.34);
+  backdrop-filter:blur(10px);
+  z-index:1200;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+}
+.page-pop.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.page-pop-card{
+  min-width:260px;
+  max-width:90vw;
+  padding:18px 22px;
+  border-radius:22px;
+  border:1px solid rgba(240,236,224,0.12);
+  background:rgba(18,18,15,0.94);
+  box-shadow:0 24px 50px rgba(0,0,0,0.28);
+  transform:translateY(10px) scale(.96);
+  transition:transform .28s ease;
+}
+.page-pop.show .page-pop-card{transform:translateY(0) scale(1);}
+.page-pop-label{
+  font-size:10px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:var(--red);
+}
+.page-pop-title{
+  margin-top:10px;
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:28px;
+  letter-spacing:-1px;
+  color:var(--cream);
+}
+
+/* HERO */
+#hero{
+  position:relative;height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  overflow:hidden;
+}
+
+.hero-left{
+  display:flex;flex-direction:column;
+  justify-content:flex-end;padding:80px 0 80px 60px;
+  position:relative;z-index:2;
+}
+
+.hero-eyebrow{
+  font-size:11px;letter-spacing:5px;
+  text-transform:uppercase;color:var(--red);
+  margin-bottom:32px;
+  opacity:0;transform:translateY(20px);
+  animation:fadeUp .8s .3s forwards;
+}
+
+.hero-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(52px,7vw,100px);
+  line-height:1;letter-spacing:-2px;
+  color:var(--cream);
+}
+.hero-title .line{
+  display:block;overflow:hidden;
+}
+.hero-title .line span{
+  display:block;
+  opacity:0;transform:translateY(100%);
+  animation:slideUp .9s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-title .line:nth-child(1) span{animation-delay:.4s;}
+.hero-title .line:nth-child(2) span{animation-delay:.55s;}
+.hero-title .line:nth-child(3) span{animation-delay:.7s;}
+.hero-title .accent{color:var(--red);}
+
+.hero-desc{
+  max-width:340px;margin-top:32px;
+  font-size:15px;line-height:1.7;
+  color:var(--gray);font-weight:300;
+  opacity:0;animation:fadeUp .8s .9s forwards;
+}
+
+.hero-cta{
+  display:flex;align-items:center;gap:24px;
+  margin-top:48px;
+  opacity:0;animation:fadeUp .8s 1.1s forwards;
+}
+
+.btn-main{
+  font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--bg);background:var(--cream);
+  border:none;padding:16px 40px;
+  cursor:pointer;text-decoration:none;
+  display:inline-block;
+  position:relative;overflow:hidden;
+  transition:color .3s;
+}
+.btn-main::before{
+  content:'';position:absolute;inset:0;
+  background:var(--red);transform:translateX(-101%);
+  transition:transform .4s cubic-bezier(0.16,1,0.3,1);
+}
+.btn-main:hover::before{transform:translateX(0);}
+.btn-main:hover{color:var(--cream);}
+.btn-main span{position:relative;z-index:1;}
+
+.btn-link{
+  font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gray);
+  text-decoration:none;display:flex;
+  align-items:center;gap:8px;
+  transition:color .2s,gap .2s;
+}
+.btn-link:hover{color:var(--cream);gap:14px;}
+
+/* HERO RIGHT — Tilt Image */
+.hero-right{
+  position:relative;overflow:hidden;
+}
+.hero-img-wrap{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+  transition:transform .1s ease-out;
+}
+.hero-img-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(0.6) contrast(1.1) grayscale(20%);
+  transform:scale(1.05);
+  transition:transform 8s ease;
+}
+.hero-img-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,var(--bg) 0%,transparent 40%);
+}
+
+.hero-badge{
+  position:absolute;bottom:80px;right:60px;
+  width:120px;height:120px;
+  border:1px solid rgba(240,236,224,0.15);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  animation:spin 12s linear infinite;
+  opacity:0;animation-delay:.5s;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hero-badge svg{
+  position:absolute;
+  animation:spin 12s linear infinite reverse;
+}
+.hero-badge-dot{
+  width:6px;height:6px;background:var(--red);border-radius:50%;
+}
+
+/* SCROLL INDICATOR */
+.scroll-hint{
+  position:absolute;bottom:40px;left:60px;z-index:2;
+  display:flex;align-items:center;gap:12px;
+  opacity:0;animation:fadeUp .8s 1.4s forwards;
+}
+.scroll-line{
+  width:40px;height:1px;background:var(--gray);
+  position:relative;overflow:hidden;
+}
+.scroll-line::after{
+  content:'';position:absolute;top:0;left:-100%;
+  width:100%;height:100%;background:var(--cream);
+  animation:scrollSlide 2s 2s infinite;
+}
+@keyframes scrollSlide{
+  to{left:100%;}
+}
+.scroll-text{
+  font-size:10px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gray);
+}
+
+/* STATS STRIP */
+#stats{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(240,236,224,0.08);
+  border-bottom:1px solid rgba(240,236,224,0.08);
+}
+.stat-item{
+  padding:48px 60px;
+  border-right:1px solid rgba(240,236,224,0.08);
+  opacity:0;transform:translateY(24px);
+  transition:opacity .7s ease,transform .7s ease;
+}
+.stat-item.vis{opacity:1;transform:translateY(0);}
+.stat-item:last-child{border-right:none;}
+.stat-num{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:52px;
+  color:var(--cream);letter-spacing:-2px;line-height:1;
+}
+.stat-num sup{font-size:24px;color:var(--red);}
+.stat-label{
+  font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gray);
+  margin-top:8px;
+}
+
+/* FEATURE SECTION */
+#feature{
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:100vh;
+}
+.feature-media{
+  position:relative;overflow:hidden;
+}
+.feature-media img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(0.55) contrast(1.15);
+  transform:scale(1.1);
+  transition:transform .8s ease;
+}
+.feature-media:hover img{transform:scale(1);}
+
+.feature-tag{
+  position:absolute;top:48px;left:48px;
+  font-size:10px;letter-spacing:4px;
+  text-transform:uppercase;
+  color:var(--cream);
+  border:1px solid rgba(240,236,224,0.3);
+  padding:8px 16px;
+}
+
+.feature-content{
+  padding:100px 80px;
+  display:flex;flex-direction:column;justify-content:center;
+  background:var(--dim);
+}
+
+.feature-num{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:120px;font-weight:700;
+  color:rgba(240,236,224,0.04);
+  line-height:1;letter-spacing:-4px;
+  margin-bottom:-40px;
+}
+
+.feature-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:clamp(36px,4vw,64px);
+  line-height:1.05;letter-spacing:-1px;
+  color:var(--cream);
+}
+.feature-title em{color:var(--red);font-style:normal;}
+
+.feature-body{
+  font-size:15px;line-height:1.8;
+  color:var(--gray);font-weight:300;
+  margin-top:24px;max-width:380px;
+}
+
+.feature-list{
+  margin-top:36px;list-style:none;
+  display:flex;flex-direction:column;gap:16px;
+}
+.feature-list li{
+  display:flex;align-items:center;gap:16px;
+  font-size:13px;letter-spacing:1px;
+  color:var(--light);
+}
+.feature-list li::before{
+  content:'';width:24px;height:1px;
+  background:var(--red);flex-shrink:0;
+}
+
+.feature-link{
+  margin-top:48px;display:inline-flex;
+  align-items:center;gap:12px;
+  font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--cream);
+  text-decoration:none;
+  transition:gap .3s;
+}
+.feature-link:hover{gap:20px;}
+.feature-link .arrow{
+  width:36px;height:36px;border:1px solid var(--red);
+  border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:var(--red);
+  font-size:16px;transition:background .2s,color .2s;
+}
+.feature-link:hover .arrow{background:var(--red);color:var(--cream);}
+
+/* PROGRAMS */
+#programs{
+  padding:120px 60px;
+  background:var(--bg);
+}
+.prog-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:80px;
+}
+.prog-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:clamp(36px,5vw,72px);
+  letter-spacing:-2px;line-height:1;
+}
+.prog-title span{color:var(--red);}
+
+.prog-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:34px 24px;
+}
+
+.prog-card{
+  position:relative;
+  overflow:visible;
+  cursor:pointer;
+  transition:transform .35s ease,box-shadow .35s ease;
+}
+.prog-card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 26px 60px rgba(0,0,0,0.26);
+}
+
+.prog-card-inner{
+  position:relative;
+  z-index:1;
+  padding:0 22px 22px;
+}
+
+.prog-media{
+  position:relative;
+  height:280px;
+  overflow:hidden;
+  border-radius:24px 24px 0 0;
+  background:var(--dim);
+}
+.prog-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .7s ease;
+}
+.prog-card:hover .prog-media img{transform:scale(1.05);}
+
+.prog-copy{
+  margin:-34px auto 0;
+  background:rgba(246,242,235,0.98);
+  color:#2b2925;
+  width:calc(100% - 44px);
+  min-height:158px;
+  padding:26px 26px 24px;
+  box-shadow:0 12px 28px rgba(0,0,0,0.14);
+  position:relative;
+}
+
+.prog-name{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:24px;
+  letter-spacing:-0.5px;color:#2b2925;
+  margin-bottom:12px;
+}
+.prog-desc{
+  font-size:14px;line-height:1.7;
+  color:#666158;font-weight:400;
+}
+.prog-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:20px;
+  font-size:11px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--red);
+  opacity:0.85;
+  transform:translateY(0);
+  transition:gap .25s ease,opacity .25s ease;
+}
+.prog-card:hover .prog-cta{opacity:1;gap:14px;}
+
+/* SHOWCASE SLIDER */
+#showcase{
+  position:relative;
+  min-height:90vh;
+  overflow:hidden;
+  background:#050505;
+}
+.showcase-slide{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .7s ease;
+}
+.showcase-slide.active{
+  opacity:1;
+  pointer-events:auto;
+}
+.showcase-slide img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  filter:brightness(0.52) contrast(1.05);
+}
+.showcase-slide::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top,rgba(10,10,8,0.86) 0%,rgba(10,10,8,0.18) 52%,rgba(10,10,8,0.52) 100%);
+}
+.showcase-overlay{
+  position:relative;
+  z-index:2;
+  min-height:90vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:140px 60px 56px;
+}
+.showcase-nav{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+.showcase-head{
+  max-width:760px;
+}
+.showcase-tag{
+  font-size:11px;letter-spacing:5px;
+  text-transform:uppercase;color:var(--red);
+  margin-bottom:24px;
+}
+.showcase-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(48px,8vw,110px);
+  letter-spacing:-3px;line-height:0.95;
+  color:var(--cream);
+}
+.showcase-title em{
+  font-style:normal;
+  -webkit-text-stroke:1px rgba(240,236,224,0.3);
+  color:transparent;
+}
+.showcase-sub{
+  margin-top:22px;
+  max-width:34ch;
+  color:rgba(240,236,224,0.74);
+  font-size:16px;
+  line-height:1.8;
+}
+.showcase-controls{
+  display:flex;
+  align-items:end;
+  justify-content:flex-start;
+  gap:20px;
+}
+.showcase-meta{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.showcase-name{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(26px,4vw,44px);
+  letter-spacing:-1px;
+}
+.showcase-count{
+  font-size:11px;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  color:rgba(240,236,224,0.58);
+}
+.showcase-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  border:1px solid rgba(240,236,224,0.18);
+  background:rgba(10,10,8,0.42);
+  color:var(--cream);
+  font-size:24px;
+  cursor:pointer;
+  pointer-events:auto;
+  transition:transform .2s,background .2s,border-color .2s;
+}
+.showcase-btn:hover{
+  transform:translateY(calc(-50% - 2px));
+  background:rgba(217,79,43,0.18);
+  border-color:rgba(217,79,43,0.45);
+}
+.showcase-btn.prev{left:24px;}
+.showcase-btn.next{right:24px;}
+
+/* PRICING */
+#pricing{
+  padding:120px 60px;background:var(--dim);
+}
+.price-header{text-align:center;margin-bottom:80px;}
+.price-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:clamp(36px,5vw,72px);
+  letter-spacing:-2px;
+}
+.price-sub{
+  font-size:15px;color:var(--gray);
+  margin-top:16px;font-weight:300;
+}
+
+.price-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:24px;max-width:1100px;margin:0 auto;
+}
+
+.price-card{
+  padding:48px 40px;
+  border:1px solid rgba(240,236,224,0.08);
+  position:relative;overflow:hidden;
+  transition:border-color .3s,transform .3s;
+  cursor:pointer;
+}
+.price-card:hover{
+  border-color:rgba(217,79,43,0.4);
+  transform:translateY(-8px);
+}
+.price-card.hot{
+  border-color:var(--red);
+  background:linear-gradient(135deg,rgba(217,79,43,0.08),transparent);
+}
+.price-card.hot::before{
+  content:'POPULAR';
+  position:absolute;top:20px;right:-28px;
+  background:var(--red);
+  font-size:9px;letter-spacing:3px;
+  padding:5px 36px;transform:rotate(45deg);
+  color:var(--cream);
+}
+
+.price-plan{
+  font-size:11px;letter-spacing:4px;
+  text-transform:uppercase;color:var(--gray);
+}
+.price-amount{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:64px;
+  letter-spacing:-3px;line-height:1;
+  color:var(--cream);margin:20px 0;
+}
+.price-amount sup{font-size:28px;color:var(--red);}
+.price-amount sub{font-size:16px;color:var(--gray);letter-spacing:0;font-weight:300;}
+.price-div{height:1px;background:rgba(240,236,224,0.08);margin:24px 0;}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:14px;}
+.price-features li{
+  font-size:14px;color:var(--light);
+  display:flex;gap:12px;align-items:center;
+}
+.price-features li::before{content:'✓';color:var(--red);font-weight:700;}
+.price-features li.off{color:var(--gray);opacity:0.5;}
+.price-features li.off::before{content:'—';color:var(--gray);}
+
+.price-btn{
+  display:block;margin-top:36px;
+  padding:16px;text-align:center;
+  font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;text-decoration:none;
+  cursor:pointer;border:1px solid rgba(240,236,224,0.2);
+  color:var(--cream);transition:all .3s;
+  position:relative;overflow:hidden;
+}
+.price-btn::before{
+  content:'';position:absolute;inset:0;
+  background:var(--red);transform:translateX(-101%);
+  transition:transform .4s cubic-bezier(0.16,1,0.3,1);
+}
+.price-btn:hover::before{transform:translateX(0);}
+.price-btn span{position:relative;z-index:1;}
+.price-card.hot .price-btn{
+  border-color:var(--red);background:var(--red);
+}
+.price-card.hot .price-btn::before{background:var(--cream);}
+.price-card.hot .price-btn:hover{color:var(--bg);}
+
+/* CTA */
+#cta{
+  padding:160px 60px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:flex-start;
+  background:var(--bg);
+  border-top:1px solid rgba(240,236,224,0.06);
+}
+.cta-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(48px,6vw,90px);
+  letter-spacing:-2px;line-height:1;
+}
+.cta-title em{font-style:normal;color:var(--red);}
+.cta-socials{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px;}
+.cta-social-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 24px;border-radius:12px;
+  background:rgba(240,236,224,0.04);
+  border:1px solid rgba(240,236,224,0.1);
+  color:var(--cream);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  transition:all .3s ease;text-decoration:none;
+}
+.cta-social-btn:active{transform:translateY(0);}
+.cta-social-btn svg{width:18px;height:18px;fill:currentColor;}
+
+.cta-social-btn.whatsapp{
+  background:rgba(37,211,102,0.05);border-color:rgba(37,211,102,0.4);color:#25d366;
+  box-shadow:0 0 20px rgba(37,211,102,0.15), inset 0 0 15px rgba(37,211,102,0.05);
+}
+.cta-social-btn.whatsapp svg{fill:#25d366;filter:drop-shadow(0 0 8px rgba(37,211,102,0.4));}
+.cta-social-btn.whatsapp:hover{
+  background:rgba(37,211,102,0.15);border-color:#25d366;
+  box-shadow:0 0 30px rgba(37,211,102,0.4), inset 0 0 20px rgba(37,211,102,0.1);transform:translateY(-2px);
+}
+
+.cta-social-btn.instagram{
+  background:rgba(225,48,108,0.05);border-color:rgba(225,48,108,0.4);color:#e1306c;
+  box-shadow:0 0 20px rgba(225,48,108,0.15), inset 0 0 15px rgba(225,48,108,0.05);
+}
+.cta-social-btn.instagram svg{fill:#e1306c;filter:drop-shadow(0 0 8px rgba(225,48,108,0.4));}
+.cta-social-btn.instagram:hover{
+  background:rgba(225,48,108,0.15);border-color:#e1306c;
+  box-shadow:0 0 30px rgba(225,48,108,0.4), inset 0 0 20px rgba(225,48,108,0.1);transform:translateY(-2px);
+}
+
+.cta-social-btn.call{
+  background:rgba(217,79,43,0.05);border-color:rgba(217,79,43,0.4);color:var(--red);
+  box-shadow:0 0 20px rgba(217,79,43,0.15), inset 0 0 15px rgba(217,79,43,0.05);
+}
+.cta-social-btn.call svg{fill:var(--red);filter:drop-shadow(0 0 8px rgba(217,79,43,0.4));}
+.cta-social-btn.call:hover{
+  background:rgba(217,79,43,0.15);border-color:var(--red);
+  box-shadow:0 0 30px rgba(217,79,43,0.4), inset 0 0 20px rgba(217,79,43,0.1);transform:translateY(-2px);
+}
+.mobile-only{display:none;}
+.cta-right{display:flex;flex-direction:column;gap:32px;}
+.cta-body{
+  font-size:16px;line-height:1.8;
+  color:var(--gray);font-weight:300;
+}
+.cta-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative;}
+.cta-input, .cta-textarea{
+  padding:18px 24px;
+  background:rgba(240,236,224,0.04);
+  border:1px solid rgba(240,236,224,0.1);
+  color:var(--cream);
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:14px;outline:none;
+  transition:border-color .3s;
+  border-radius:12px;
+}
+.cta-textarea{grid-column:span 2;min-height:120px;resize:vertical;}
+.cta-input::placeholder, .cta-textarea::placeholder{color:var(--gray);}
+.cta-input:focus, .cta-textarea:focus{border-color:var(--red);}
+.cta-submit{
+  grid-column:span 2;padding:18px 32px;
+  background:var(--red);border:none;
+  font-size:12px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--cream);
+  cursor:pointer;transition:background .2s, transform .2s;
+  border-radius:12px;
+}
+.cta-submit:hover{background:var(--red);filter:brightness(1.1);transform:translateY(-2px);}
+.cta-submit:active{transform:translateY(0);}
+.cta-note{font-size:12px;color:var(--gray);letter-spacing:1px;}
+.cta-success{
+  display:none;
+  padding:40px;border-radius:24px;
+  background:rgba(217,79,43,0.1);
+  border:1px solid var(--red);
+  text-align:center;animation:fadeUp .6s forwards;
+}
+.cta-success.active{display:block;}
+.cta-success-icon{font-size:48px;margin-bottom:20px;}
+.cta-success-title{font-size:24px;margin-bottom:10px;}
+.cta-success-body{font-size:14px;color:var(--gray);}
+
+/* FOOTER */
+footer{
+  background:var(--dim);
+  padding:60px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid rgba(240,236,224,0.06);
+}
+.foot-logo{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:20px;
+  letter-spacing:4px;color:var(--cream);
+}
+.foot-copy{
+  font-size:12px;color:var(--gray);letter-spacing:1px;
+}
+.foot-links{display:flex;gap:24px;}
+.foot-links a{
+  font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gray);
+  text-decoration:none;transition:color .2s;
+}
+.foot-links a:hover{color:var(--cream);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(100%);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.reveal{
+  opacity:0;transform:translateY(32px);
+  transition:opacity .8s ease,transform .8s ease;
+}
+.reveal.vis{opacity:1;transform:translateY(0);}
+
+/* MOBILE */
+@media(max-width:1024px){
+  nav{padding:20px 32px;}
+  .nav-toggle{display:flex;}
+  .nav-join{display:none;}
+  .nav-links{
+    display:flex;
+    position:absolute;
+    top:82px;
+    left:20px;
+    right:20px;
+    padding:24px 20px;
+    border-radius:24px;
+    background:rgba(10,10,8,0.96);
+    backdrop-filter:blur(14px);
+    flex-direction:column;
+    gap:12px;
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(-12px);
+    transition:opacity .25s ease,transform .25s ease;
+  }
+  nav.menu-open .nav-links{
+    opacity:1;
+    pointer-events:auto;
+    transform:translateY(0);
+  }
+  .nav-links a{
+    width:100%;
+    padding:16px 16px;
+    background:rgba(240,236,224,0.04);
+    text-align:center;
+  }
+  #hero{
+    height:auto;
+    min-height:100vh;
+    grid-template-columns:1fr;
+    align-items:end;
+  }
+  .hero-left{
+    padding:160px 32px 64px;
+    min-height:100vh;
+  }
+  .hero-right{
+    display:block;
+    position:absolute;
+    inset:0;
+    min-height:100%;
+    order:0;
+    z-index:0;
+  }
+  .hero-img-wrap{
+    position:absolute;
+    inset:0;
+    height:100%;
+  }
+  .hero-img-overlay{
+    background:linear-gradient(to top,rgba(10,10,8,0.92) 8%,rgba(10,10,8,0.5) 48%,rgba(10,10,8,0.28) 100%);
+  }
+  .hero-badge{
+    width:96px;height:96px;
+    right:24px;bottom:24px;
+    opacity:.9;
+  }
+  .hero-desc{color:rgba(240,236,224,0.78);}
+  .hero-cta{flex-wrap:wrap;gap:16px;}
+  .showcase-overlay{padding:120px 32px 36px;}
+  .showcase-controls{flex-direction:column;align-items:flex-start;}
+  .showcase-btn{width:52px;height:52px;}
+  .showcase-btn.prev{left:14px;}
+  .showcase-btn.next{right:14px;}
+  #stats{grid-template-columns:1fr 1fr;}
+  .stat-item{padding:32px;}
+  #feature{grid-template-columns:1fr;}
+  .feature-media{height:400px;}
+  .feature-content{padding:60px 32px;}
+  .prog-grid{grid-template-columns:1fr;}
+  #programs{padding:80px 32px;}
+  .price-grid{grid-template-columns:1fr;}
+  #pricing{padding:80px 32px;}
+  #cta{grid-template-columns:1fr;padding:80px 32px;}
+  .cta-form{grid-template-columns:1fr;}
+  .cta-textarea, .cta-submit{grid-column:1;}
+  .desktop-only{display:none !important;}
+  .mobile-only{display:flex !important;}
+  footer{flex-direction:column;gap:24px;text-align:center;padding:40px 32px;}
+  
+  .prog-header{flex-direction:column;align-items:flex-start;gap:20px;}
+  .prog-card-inner{padding:0 12px 16px;}
+  .prog-copy{width:calc(100% - 24px);padding:24px 20px;}
+
+  #equipment{padding:80px 32px;}
+  .equip-header{flex-direction:column;align-items:flex-start;gap:24px;}
+}
+/* EQUIPMENT */
+#equipment{
+  padding:120px 60px;background:var(--bg);
+}
+.equip-header{
+  margin-bottom:80px;display:flex;justify-content:space-between;align-items:end;gap:40px;
+}
+.equip-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:clamp(42px,6vw,84px);
+  letter-spacing:-2px;line-height:0.95;
+}
+.equip-sub{
+  max-width:32ch;color:var(--gray);font-size:16px;line-height:1.7;
+}
+.equip-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:32px;
+}
+.equip-card{
+  background:rgba(23,23,19,0.8);
+  border:1px solid rgba(240,236,224,0.06);
+  border-radius:32px;padding:24px;
+  transition:all .4s cubic-bezier(0.16,1,0.3,1);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.equip-card:hover{
+  border-color:rgba(217,79,43,0.4);
+  transform:translateY(-8px);
+  background:rgba(217,79,43,0.03);
+}
+.equip-media{
+  height:240px;border-radius:22px;overflow:hidden;margin-bottom:24px;
+  position:relative;
+}
+.equip-media img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .6s;
+}
+.equip-card:hover .equip-media img{transform:scale(1.05);}
+
+.equip-badge{
+  position:absolute;top:16px;left:16px;
+  background:var(--red);color:var(--cream);
+  padding:6px 14px;border-radius:999px;
+  font-size:10px;letter-spacing:2px;font-weight:700;
+  text-transform:uppercase;box-shadow:0 8px 16px rgba(217,79,43,0.3);
+}
+.equip-name{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:24px;font-weight:700;letter-spacing:-0.5px;
+}
+.equip-desc{
+  margin-top:12px;font-size:14px;line-height:1.7;color:var(--gray);
+}
+
+@media(max-width:1024px){
+  #equipment{padding:80px 32px;}
+  .equip-header{flex-direction:column;align-items:flex-start;gap:20px;}
+  .equip-grid{grid-template-columns:1fr;}
+}
+
+/* GALLERY */
+.gallery-float-btn{
+  position:fixed;bottom:32px;right:32px;z-index:1000;
+  display:flex;align-items:center;gap:12px;
+  padding:14px 24px;border-radius:999px;
+  background:rgba(10,10,8,0.8);backdrop-filter:blur(16px);
+  border:1px solid rgba(217,79,43,0.45);
+  color:var(--cream);font-size:12px;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;
+  transition:all .5s cubic-bezier(0.16,1,0.3,1);
+  box-shadow:0 12px 32px rgba(0,0,0,0.3);
+  opacity:0;pointer-events:none;transform:translateY(20px);
+}
+.gallery-float-btn.active{
+  opacity:1;pointer-events:auto;transform:translateY(0);
+}
+.gallery-float-btn:hover{
+  transform:translateY(-4px);
+  background:var(--red);border-color:var(--red);
+  box-shadow:0 16px 40px rgba(217,79,43,0.3);
+}
+.gallery-float-btn svg{width:18px;height:18px;fill:currentColor;}
+
+#galleryOverlay{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(10,10,8,0.34);backdrop-filter:blur(32px);
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .6s cubic-bezier(0.16,1,0.3,1);
+}
+#galleryOverlay.show{opacity:1;pointer-events:auto;}
+.gallery-top{
+  padding:40px 60px;display:flex;justify-content:space-between;align-items:center;
+}
+.gallery-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:32px;letter-spacing:-1px;
+}
+.gallery-close{
+  width:52px;height:52px;border-radius:50%;
+  border:1px solid rgba(240,236,224,0.14);
+  background:rgba(240,236,224,0.04);
+  color:var(--cream);font-size:24px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.gallery-close:hover{background:var(--red);border-color:var(--red);transform:rotate(90deg);}
+
+.gallery-content{
+  flex:1;overflow-y:auto;padding:0 60px 80px;
+}
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));
+  gap:24px;
+}
+.gallery-item{
+  height:280px;border-radius:24px;overflow:hidden;
+  background:var(--dim);border:1px solid rgba(240,236,224,0.06);
+  opacity:0;transform:translateY(20px);
+}
+#galleryOverlay.show .gallery-item{
+  animation:galleryFadeUp .6s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.gallery-item img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .6s;
+}
+.gallery-item:hover img{transform:scale(1.05);}
+
+@keyframes galleryFadeUp{
+  to{opacity:1;transform:translateY(0);}
+}
+
+@media(max-width:768px){
+  .gallery-float-btn{bottom:20px;right:20px;padding:12px 20px;}
+  .gallery-top{padding:24px 32px;}
+  .gallery-content{padding:0 24px 64px;}
+  .gallery-grid{grid-template-columns:1fr;}
+  .gallery-item{height:220px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<div id="loader">
+  <div class="runner-box">
+    <svg class="runner-svg" viewBox="0 0 100 100">
+      <circle cx="55" cy="25" r="5" fill="var(--red)" stroke="none"/>
+      <path class="r-body" d="M55 30 L50 60" />
+      <path class="r-arm-b" d="M53 35 L65 50" />
+      <path class="r-arm-f" d="M53 35 L40 50" />
+      <path class="r-leg-b" d="M50 60 L65 85" />
+      <path class="r-leg-f" d="M50 60 L35 85" />
+    </svg>
+  </div>
+  <div class="loader-msg">IRONFORGE GYM</div>
+</div>
+
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">IRONFORGE</a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <ul class="nav-links">
+    <li><a href="index.html" data-page-link="Home">Home</a></li>
+    <li><a href="about.html" data-page-link="About Us">About Us</a></li>
+    <li><a href="programs.html" data-page-link="Programs">Programs</a></li>
+    <li><a href="equipment.html" data-page-link="Explore Equipment">Explore Equipment</a></li>
+    <li><a href="pricing.html" data-page-link="Pricing">Pricing</a></li>
+    <li><a href="contact.html" data-page-link="Contact">Contact</a></li>
+  </ul>
+  <button class="nav-join" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Join Now →</button>
+</nav>
+<div class="page-pop" id="pagePop" aria-hidden="true">
+  <div class="page-pop-card">
+    <div class="page-pop-label">Opening Page</div>
+    <div class="page-pop-title" id="pagePopTitle">Loading...</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Elite Fitness — Madurai & Beyond</div>
+    <h1 class="hero-title">
+      <span class="line"><span>PUSH</span></span>
+      <span class="line"><span>YOUR</span></span>
+      <span class="line"><span class="accent">LIMITS.</span></span>
+    </h1>
+    <p class="hero-desc">Where discipline meets design. A premium training experience built for those who refuse to settle for ordinary.</p>
+    <div class="hero-cta">
+      <a href="#programs" class="btn-main"><span>Explore Programs</span></a>
+      <a href="#showcase" class="btn-link">See the gym <span>→</span></a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap" id="tiltWrap">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80" alt="Gym"/>
+      <div class="hero-img-overlay"></div>
+    </div>
+    <div class="hero-badge">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs>
+          <path id="circle" d="M 60,60 m -45,0 a 45,45 0 1,1 90,0 a 45,45 0 1,1 -90,0"/>
+        </defs>
+        <text font-family="Cabinet Grotesk" font-size="10" letter-spacing="5" fill="rgba(240,236,224,0.4)" text-transform="uppercase">
+          <textPath href="#circle">IRONFORGE GYM • PREMIUM FITNESS • EST 2018 •</textPath>
+        </text>
+      </svg>
+      <div class="hero-badge-dot"></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-item reveal">
+    <div class="stat-num">12<sup>K</sup></div>
+    <div class="stat-label">Active Members</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.1s">
+    <div class="stat-num">48<sup>+</sup></div>
+    <div class="stat-label">Expert Trainers</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.2s">
+    <div class="stat-num">6<sup>Y</sup></div>
+    <div class="stat-label">Years of Excellence</div>
+  </div>
+  <div class="stat-item reveal" style="transition-delay:.3s">
+    <div class="stat-num">98<sup>%</sup></div>
+    <div class="stat-label">Satisfaction Rate</div>
+  </div>
+</div>
+
+<!-- FEATURE -->
+<section id="feature">
+  <div class="feature-media reveal">
+    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80" alt="Gym interior"/>
+    <div class="feature-tag">Premium Facility</div>
+  </div>
+  <div class="feature-content">
+    <div class="feature-num">01</div>
+    <h2 class="feature-title reveal">Not just a gym.<br><em>A forge.</em></h2>
+    <p class="feature-body reveal">Built for those who demand more — state-of-the-art equipment, expert programming, and a community that elevates every rep.</p>
+    <ul class="feature-list reveal">
+      <li>World-class training equipment</li>
+      <li>Expert certified coaches</li>
+      <li>24/7 access, 365 days</li>
+      <li>Custom nutrition programs</li>
+      <li>Recovery & mobility suite</li>
+    </ul>
+    <a href="#programs" class="feature-link reveal">
+      Discover programs
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="prog-header">
+    <h2 class="prog-title reveal">Our <span>Programs</span></h2>
+    <a href="#cta" class="btn-link reveal">View all →</a>
+  </div>
+  <div class="prog-grid">
+    <div class="prog-card reveal">
+      <div class="prog-card-inner">
+        <div class="prog-icon">💪</div>
+        <div class="prog-name">Strength & Power</div>
+        <div class="prog-desc">Progressive overload systems engineered for maximum strength gains and muscle hypertrophy.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+    <div class="prog-card reveal" style="transition-delay:.1s">
+      <div class="prog-card-inner">
+        <div class="prog-icon">🔥</div>
+        <div class="prog-name">HIIT & Cardio</div>
+        <div class="prog-desc">High-intensity interval training that torches fat and elevates your metabolic rate for hours.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+    <div class="prog-card reveal" style="transition-delay:.2s">
+      <div class="prog-card-inner">
+        <div class="prog-icon">🥊</div>
+        <div class="prog-name">Boxing & MMA</div>
+        <div class="prog-desc">Combat fitness for all levels — build agility, coordination, and raw athletic power.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+    <div class="prog-card reveal" style="transition-delay:.05s">
+      <div class="prog-card-inner">
+        <div class="prog-icon">🧘</div>
+        <div class="prog-name">Yoga & Mobility</div>
+        <div class="prog-desc">Restore and strengthen with guided mobility work and mindful movement sessions.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+    <div class="prog-card reveal" style="transition-delay:.15s">
+      <div class="prog-card-inner">
+        <div class="prog-icon">🏃</div>
+        <div class="prog-name">Athletic Performance</div>
+        <div class="prog-desc">Sport-specific conditioning for athletes who demand elite-level results.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+    <div class="prog-card reveal" style="transition-delay:.25s">
+      <div class="prog-card-inner">
+        <div class="prog-icon">🥗</div>
+        <div class="prog-name">Nutrition Coaching</div>
+        <div class="prog-desc">Personalized meal plans and macro tracking designed to complement your training goals.</div>
+        <div class="prog-cta">Explore <span>→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPMENT TEASER -->
+<section id="equipment">
+  <div class="equip-header">
+    <div style="max-width:700px">
+      <div style="font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--red);margin-bottom:24px;" class="reveal">The Arsenal</div>
+      <h2 class="equip-title reveal">Built with the <em>Best.</em></h2>
+    </div>
+    <div style="max-width:400px">
+      <p class="equip-sub reveal" style="margin-bottom:34px;">Our training floor is powered by elite equipment brands engineered for performance, precision, and safety. Every machine is calibrated for results.</p>
+      <a href="equipment.html" class="nav-join reveal" style="display:inline-flex;padding:18px 32px;" data-page-link="Equipment">Explore Equipment →</a>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section id="showcase">
+  <div class="showcase-slide active">
+    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=80" alt="Gym weights area"/>
+  </div>
+  <div class="showcase-slide">
+    <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1800&q=80" alt="Strength training zone"/>
+  </div>
+  <div class="showcase-slide">
+    <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1800&q=80" alt="Functional training area"/>
+  </div>
+  <div class="showcase-slide">
+    <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1800&q=80" alt="Modern gym interior"/>
+  </div>
+  <div class="showcase-slide">
+    <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1800&q=80" alt="Cardio zone"/>
+  </div>
+
+  <div class="showcase-nav">
+    <button class="showcase-btn prev" id="showcasePrev" type="button" aria-label="Previous slide">←</button>
+    <button class="showcase-btn next" id="showcaseNext" type="button" aria-label="Next slide">→</button>
+  </div>
+
+  <div class="showcase-overlay">
+    <div class="showcase-head">
+      <div class="showcase-tag reveal">See The Gym</div>
+      <h2 class="showcase-title reveal">
+        WALK THROUGH<br>
+        OUR <em>SPACE</em>
+      </h2>
+      <p class="showcase-sub reveal">Take a quick look at our strength floor, cardio zone, functional area, and premium training setup. Slides move automatically every 4 seconds, and you can also use the left and right buttons manually.</p>
+    </div>
+
+    <div class="showcase-controls">
+      <div class="showcase-meta reveal">
+        <div class="showcase-count" id="showcaseCount">01 / 05</div>
+        <div class="showcase-name" id="showcaseName">Weights Zone</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="price-header">
+    <h2 class="price-title reveal">Simple Pricing</h2>
+    <p class="price-sub reveal">No hidden fees. No contracts. Just results.</p>
+  </div>
+  <div class="price-grid">
+    <div class="price-card reveal">
+      <div class="price-plan">Starter</div>
+      <div class="price-amount"><sup>₹</sup>1,499<sub>/mo</sub></div>
+      <div class="price-div"></div>
+      <ul class="price-features">
+        <li>Full gym floor access</li>
+        <li>2 group classes/week</li>
+        <li>Locker & shower</li>
+        <li class="off">Personal trainer</li>
+        <li class="off">Nutrition plan</li>
+        <li class="off">24/7 access</li>
+      </ul>
+      <a href="#cta" class="price-btn"><span>Get Started</span></a>
+    </div>
+    <div class="price-card hot reveal" style="transition-delay:.1s">
+      <div class="price-plan">Pro</div>
+      <div class="price-amount"><sup>₹</sup>2,999<sub>/mo</sub></div>
+      <div class="price-div"></div>
+      <ul class="price-features">
+        <li>Unlimited gym access</li>
+        <li>All group classes</li>
+        <li>2 PT sessions/month</li>
+        <li>Custom nutrition plan</li>
+        <li>24/7 access</li>
+        <li class="off">Priority booking</li>
+      </ul>
+      <a href="#cta" class="price-btn"><span>Get Started</span></a>
+    </div>
+    <div class="price-card reveal" style="transition-delay:.2s">
+      <div class="price-plan">Elite</div>
+      <div class="price-amount"><sup>₹</sup>4,999<sub>/mo</sub></div>
+      <div class="price-div"></div>
+      <ul class="price-features">
+        <li>Everything in Pro</li>
+        <li>8 PT sessions/month</li>
+        <li>Priority booking</li>
+        <li>Body scan analysis</li>
+        <li>Recovery suite access</li>
+        <li>VIP lounge</li>
+      </ul>
+      <a href="#cta" class="price-btn"><span>Get Started</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div>
+    <div style="font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--red);margin-bottom:24px;" class="reveal">Start Today</div>
+    <h2 class="cta-title reveal">Ready to be<br><em>Forged?</em></h2>
+    <div class="cta-socials desktop-only reveal" style="transition-delay:.1s">
+      <a href="https://wa.me/919876543210" class="cta-social-btn whatsapp" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="https://instagram.com" class="cta-social-btn instagram" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        Instagram
+      </a>
+      <a href="tel:+919876543210" class="cta-social-btn call">
+       <svg viewBox="0 0 24 24"><path d="M20 22.621l-3.521-6.792c-.008.004-1.974.97-2.064 1.011-2.24 1.086-6.799-7.82-4.609-8.994l2.083-1.026-3.493-6.817-2.106 1.039c-7.202 3.755 4.233 25.982 11.6 22.615.121-.055 2.102-1.029 2.11-1.036z"/></svg>
+        Call Us
+      </a>
+    </div>
+  </div>
+  <div class="cta-right reveal">
+    <p class="cta-body">Your first week is completely free. No commitment, no contracts. Come see what IronForge can do for you.</p>
+    <div class="cta-form-container" id="ctaFormContainer">
+      <form class="cta-form" id="homeContactForm">
+        <input class="cta-input" type="text" placeholder="Your name" required/>
+        <input class="cta-input" type="tel" placeholder="Phone number" required/>
+        <input class="cta-input" type="email" placeholder="Email address" required/>
+        <textarea class="cta-textarea" placeholder="Tell us what you need" required></textarea>
+        <button class="cta-submit" type="submit">Send</button>
+      </form>
+      <div class="cta-success" id="ctaSuccess">
+        <div class="cta-success-icon">🔥</div>
+        <h3 class="cta-success-title">You're on the list.</h3>
+        <p class="cta-success-body">One of our elite trainers will reach out to schedule your first session within 24 hours.</p>
+      </div>
+    </div>
+    <p class="cta-note" id="ctaNote">No spam. Unsubscribe anytime.</p>
+    <div class="cta-socials mobile-only reveal">
+      <a href="https://wa.me/919876543210" class="cta-social-btn whatsapp" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        WhatsApp
+      </a>
+      <a href="https://instagram.com" class="cta-social-btn instagram" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+        Instagram
+      </a>
+      <a href="tel:+919876543210" class="cta-social-btn call">
+       <svg viewBox="0 0 24 24"><path d="M20 22.621l-3.521-6.792c-.008.004-1.974.97-2.064 1.011-2.24 1.086-6.799-7.82-4.609-8.994l2.083-1.026-3.493-6.817-2.106 1.039c-7.202 3.755 4.233 25.982 11.6 22.615.121-.055 2.102-1.029 2.11-1.036z"/></svg>
+        Call Us
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">IRONFORGE</div>
+  <div class="foot-copy">© 2024 IronForge Gym. All rights reserved.</div>
+  <div class="foot-links">
+    <a href="#">Instagram</a>
+    <a href="#">Twitter</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+
+<!-- GALLERY -->
+<button class="gallery-float-btn" id="openGallery">
+  <svg viewBox="0 0 24 24"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+  <span>View Gallery</span>
+</button>
+
+<div id="galleryOverlay" aria-hidden="true">
+  <div class="gallery-top">
+    <div class="gallery-title">GYM GALLERY</div>
+    <button class="gallery-close" id="closeGallery" aria-label="Close gallery">×</button>
+  </div>
+  <div class="gallery-content">
+    <div class="gallery-grid" id="galleryGrid">
+      <!-- Images added via JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+// Cursor
+const cur = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+(function loop(){
+  rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+
+// Loader hide on refresh
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hidden'),700);
+});
+
+
+// Hide popup on pageshow (bfcache)
+window.addEventListener('pageshow',(e)=>{
+  const pp=document.getElementById('pagePop');
+  if(pp){
+    pp.classList.remove('show');
+    pp.setAttribute('aria-hidden','true');
+  }
+});
+
+// Mobile nav
+const nav=document.querySelector('nav');
+const navToggle=document.getElementById('navToggle');
+const navMenuLinks=document.querySelectorAll('.nav-links a');
+const pagePop=document.getElementById('pagePop');
+const pagePopTitle=document.getElementById('pagePopTitle');
+
+function openPageWithPop(url,label){
+  if(!pagePop || !pagePopTitle){
+    window.location.href=url;
+    return;
+  }
+  pagePopTitle.textContent=label || 'Loading';
+  const ldr = document.getElementById('loader');
+  if(ldr) ldr.classList.remove('hidden');
+  pagePop.classList.add('show');
+  pagePop.setAttribute('aria-hidden','false');
+  setTimeout(()=>{ window.location.href=url; },700);
+}
+
+
+if(nav && navToggle){
+  navToggle.addEventListener('click',()=>{
+    const isOpen=nav.classList.toggle('menu-open');
+    navToggle.setAttribute('aria-expanded',String(isOpen));
+  });
+  navMenuLinks.forEach(link=>{
+    link.addEventListener('click',()=>{
+      nav.classList.remove('menu-open');
+      navToggle.setAttribute('aria-expanded','false');
+    });
+  });
+}
+
+document.querySelectorAll('[data-page-link]').forEach(link=>{
+  link.addEventListener('click',e=>{
+    const href=link.getAttribute('href');
+    if(!href){return;}
+    e.preventDefault();
+    if(nav){
+      nav.classList.remove('menu-open');
+    }
+    if(navToggle){
+      navToggle.setAttribute('aria-expanded','false');
+    }
+    openPageWithPop(href,link.dataset.pageLink || link.textContent.trim());
+  });
+});
+
+// Programs
+const progGrid=document.querySelector('.prog-grid');
+if(progGrid){
+  const programCards=[
+    {
+      slug:'cardio',
+      name:'Cardio',
+      desc:'Boost endurance and burn calories with guided treadmill, cycling, and conditioning workouts.',
+      img:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80',
+      alt:'Cardio training'
+    },
+    {
+      slug:'muscle-strengthening',
+      name:'Muscle Strengthening',
+      desc:'Build strength and tone with progressive resistance training, free weights, and machine work.',
+      img:'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=80',
+      alt:'Muscle strengthening workout'
+    },
+    {
+      slug:'crossfit',
+      name:'CrossFit',
+      desc:'Improve total-body fitness with high-intensity circuits, ropes, sleds, and functional training.',
+      img:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80',
+      alt:'CrossFit workout'
+    },
+    {
+      slug:'group-training',
+      name:'Group Training',
+      desc:'Join motivating coach-led sessions that improve accountability, consistency, and energy.',
+      img:'https://images.unsplash.com/photo-1571019613914-85f342c55f55?auto=format&fit=crop&w=900&q=80',
+      alt:'Group training class'
+    },
+    {
+      slug:'zumba',
+      name:'Zumba',
+      desc:'Dance your way to fitness with upbeat choreography sessions that make cardio fun and social.',
+      img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80',
+      alt:'Zumba class'
+    },
+    {
+      slug:'yoga',
+      name:'Yoga',
+      desc:'Find balance, flexibility, and recovery support through guided yoga and mindful breathing.',
+      img:'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=80',
+      alt:'Yoga session'
+    }
+  ];
+  progGrid.innerHTML=programCards.map((card,index)=>`
+    <div class="prog-card reveal" style="transition-delay:${(index%3)*0.1}s">
+      <div class="prog-card-inner">
+        <div class="prog-media">
+          <img src="${card.img}" alt="${card.alt}"/>
+        </div>
+        <div class="prog-copy">
+          <div class="prog-name">${card.name}</div>
+          <div class="prog-desc">${card.desc}</div>
+          <a class="prog-cta" href="program.html?type=${card.slug}">Explore <span>&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Tilt
+const tilt=document.getElementById('tiltWrap');
+if(tilt){
+  tilt.parentElement.addEventListener('mousemove',e=>{
+    const r=tilt.parentElement.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    tilt.style.transform=`perspective(800px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`;
+  });
+  tilt.parentElement.addEventListener('mouseleave',()=>{
+    tilt.style.transform='perspective(800px) rotateY(0deg) rotateX(0deg)';
+  });
+}
+
+// Showcase slider
+const showcaseSlides=[...document.querySelectorAll('.showcase-slide')];
+const showcasePrev=document.getElementById('showcasePrev');
+const showcaseNext=document.getElementById('showcaseNext');
+const showcaseCount=document.getElementById('showcaseCount');
+const showcaseName=document.getElementById('showcaseName');
+const showcaseLabels=[
+  'Weights Zone',
+  'Strength Floor',
+  'Functional Arena',
+  'Premium Interior',
+  'Cardio Zone'
+];
+let showcaseIndex=0;
+let showcaseTimer=null;
+
+function renderShowcase(index){
+  showcaseSlides.forEach((slide,slideIndex)=>{
+    slide.classList.toggle('active',slideIndex===index);
+  });
+  if(showcaseCount){
+    showcaseCount.textContent=`${String(index+1).padStart(2,'0')} / ${String(showcaseSlides.length).padStart(2,'0')}`;
+  }
+  if(showcaseName){
+    showcaseName.textContent=showcaseLabels[index] || `Slide ${index+1}`;
+  }
+}
+
+function moveShowcase(step){
+  showcaseIndex=(showcaseIndex+step+showcaseSlides.length)%showcaseSlides.length;
+  renderShowcase(showcaseIndex);
+}
+
+function startShowcaseAuto(){
+  clearInterval(showcaseTimer);
+  showcaseTimer=setInterval(()=>moveShowcase(1),4000);
+}
+
+if(showcaseSlides.length){
+  renderShowcase(showcaseIndex);
+  startShowcaseAuto();
+  if(showcasePrev){
+    showcasePrev.addEventListener('click',()=>{
+      moveShowcase(-1);
+      startShowcaseAuto();
+    });
+  }
+  if(showcaseNext){
+    showcaseNext.addEventListener('click',()=>{
+      moveShowcase(1);
+      startShowcaseAuto();
+    });
+  }
+}
+
+// Gallery
+const galleryImages = [
+  'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1593079831268-3381b0db4a77?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1558017487-06bf9f82613a?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=1200&q=80',
+  'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1200&q=80'
+];
+
+const galleryOverlay = document.getElementById('galleryOverlay');
+const galleryGrid = document.getElementById('galleryGrid');
+const openGalleryBtn = document.getElementById('openGallery');
+const closeGalleryBtn = document.getElementById('closeGallery');
+
+if(openGalleryBtn && galleryOverlay && galleryGrid){
+  galleryGrid.innerHTML = galleryImages.map((src, idx) => `
+    <div class="gallery-item" style="animation-delay: ${idx * 0.05}s">
+      <img src="${src}" alt="Gym image ${idx + 1}" loading="lazy"/>
+    </div>
+  `).join('');
+
+  openGalleryBtn.addEventListener('click', () => {
+    galleryOverlay.classList.add('show');
+    galleryOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  });
+
+  closeGalleryBtn.addEventListener('click', () => {
+    galleryOverlay.classList.remove('show');
+    galleryOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && galleryOverlay.classList.contains('show')){
+      closeGalleryBtn.click();
+    }
+  });
+
+  // Only show button in "See The Gym" section
+  const showcaseSection = document.getElementById('showcase');
+  if(showcaseSection){
+    const btnObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          openGalleryBtn.classList.add('active');
+        } else {
+          openGalleryBtn.classList.remove('active');
+        }
+      });
+    }, { threshold: 0.2 });
+    btnObserver.observe(showcaseSection);
+  }
+}
+
+// Scroll reveal
+const reveals=document.querySelectorAll('.reveal');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}
+  });
+},{threshold:0.12});
+reveals.forEach(r=>obs.observe(r));
+
+// Home Contact Form Integration
+const homeForm = document.getElementById('homeContactForm');
+const ctaSuccess = document.getElementById('ctaSuccess');
+const ctaNote = document.getElementById('ctaNote');
+
+if(homeForm){
+  homeForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const inputs = homeForm.querySelectorAll('.cta-input, .cta-textarea');
+    const submitBtn = homeForm.querySelector('.cta-submit');
+    const originalText = submitBtn.textContent;
+    
+    const payload = {
+      name: inputs[0].value,
+      phone: inputs[1].value,
+      email: inputs[2].value,
+      message: inputs[3].value
+    };
+    
+    try {
+      submitBtn.textContent = 'Sending...';
+      submitBtn.disabled = true;
+
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
+        homeForm.style.display = 'none';
+        if(ctaNote) ctaNote.style.display = 'none';
+        if(ctaSuccess) ctaSuccess.classList.add('active');
+      } else {
+        alert(result.error || 'Failed to submit form. Please try again.');
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+      }
+    } catch (error) {
+      console.error('Submission error:', error);
+      alert('Network error. Is your MongoDB server running?');
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IRONFORGE Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a08;
+  --cream:#f0ece0;
+  --red:#d94f2b;
+  --red2:#ff6b42;
+  --dim:#171713;
+  --soft:#23231d;
+  --gray:#9a9688;
+}
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{
+  font-family:'Cabinet Grotesk',sans-serif;
+  background:radial-gradient(circle at top,#1a1a16 0%,#0a0a08 52%);
+  color:var(--cream);
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none;}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:24px 60px;
+  background:rgba(10,10,8,0.72);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(240,236,224,0.08);
+}
+.brand{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:18px;letter-spacing:4px;text-transform:uppercase;
+}
+.back-link,.hero-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12px;letter-spacing:3px;text-transform:uppercase;
+}
+.back-link{
+  color:var(--cream);
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(217,79,43,0.42);
+  background:rgba(217,79,43,0.14);
+  box-shadow:inset 0 0 0 1px rgba(217,79,43,0.08);
+}
+.page-toggle{
+  display:none;width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(240,236,224,0.12);background:rgba(10,10,8,0.55);
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;
+}
+.page-toggle span{
+  width:18px;height:2px;border-radius:999px;background:var(--cream);
+  transition:transform .25s ease,opacity .25s ease;
+}
+.topbar.menu-open .page-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.topbar.menu-open .page-toggle span:nth-child(2){opacity:0;}
+.topbar.menu-open .page-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.page-menu{
+  display:none;position:absolute;top:82px;left:16px;right:16px;
+  padding:14px;border-radius:22px;background:rgba(10,10,8,0.94);
+  border:1px solid rgba(240,236,224,0.08);backdrop-filter:blur(12px);
+  flex-direction:column;gap:8px;
+}
+.page-menu a{
+  display:block;padding:14px 16px;border-radius:16px;
+  background:rgba(240,236,224,0.04);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+}
+.nav-links{display:flex;gap:12px;list-style:none;padding:8px 12px;border:1px solid rgba(240,236,224,0.1);border-radius:999px;background:rgba(10,10,8,0.42);}
+.nav-links a{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(240,236,224,0.82);text-decoration:none;padding:8px 12px;border-radius:999px;transition:all .2s;}
+.nav-links a:hover{color:var(--cream);background:rgba(217,79,43,0.18);box-shadow:inset 0 0 0 1px rgba(217,79,43,0.28);}
+@media(max-width:1024px){.nav-links{display:none;}}
+/* UNIFIED RUNNER LOADER */
+#loader{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;opacity:1;visibility:visible;
+  transition:opacity 0.4s ease,visibility 0.4s;
+}
+#loader.hidden{opacity:0;visibility:hidden;}
+.runner-box{width:100px;height:100px;display:flex;align-items:center;justify-content:center;}
+.runner-svg{width:80px;height:80px;stroke:var(--red);stroke-width:4;fill:none;stroke-linecap:round;}
+.r-leg-f{animation:r-f 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-leg-b{animation:r-b 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-arm-f{animation:s-f 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-arm-b{animation:s-b 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-body{animation:bob 0.3s infinite alternate ease-in-out;}
+@keyframes r-f{0%{transform:rotate(-35deg);}100%{transform:rotate(45deg);}}
+@keyframes r-b{0%{transform:rotate(45deg);}100%{transform:rotate(-35deg);}}
+@keyframes s-f{0%{transform:rotate(50deg);}100%{transform:rotate(-40deg);}}
+@keyframes s-b{0%{transform:rotate(-40deg);}100%{transform:rotate(50deg);}}
+@keyframes bob{from{transform:translateY(0);}to{transform:translateY(3px);}}
+.loader-msg{margin-top:24px;font-family:'Cabinet Grotesk',sans-serif;font-size:11px;letter-spacing:5px;color:var(--red);text-transform:uppercase;}
+
+.page-pop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,10,8,0.34);backdrop-filter:blur(10px);z-index:1200;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+
+.page-pop.show{opacity:1;pointer-events:auto;}
+.page-pop-card{min-width:260px;max-width:90vw;padding:18px 22px;border-radius:22px;border:1px solid rgba(240,236,224,0.12);background:rgba(18,18,15,0.94);box-shadow:0 24px 50px rgba(0,0,0,0.28);transform:translateY(10px) scale(.96);transition:transform .28s ease;}
+.page-pop.show .page-pop-card{transform:translateY(0) scale(1);}
+.page-pop-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);}
+.page-pop-title{margin-top:10px;font-size:28px;letter-spacing:-1px;}
+.page{
+  width:min(1180px,calc(100% - 48px));
+  margin:0 auto;
+  padding:42px 0 80px;
+}
+.hero{
+  display:grid;grid-template-columns:1.15fr .85fr;
+  gap:34px;align-items:stretch;
+}
+.hero-media{
+  min-height:560px;border-radius:34px;overflow:hidden;position:relative;
+  background:var(--soft);
+}
+.hero-media img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:brightness(0.68) contrast(1.05);
+}
+.hero-media::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,10,8,0.78),rgba(10,10,8,0.18));
+}
+.hero-copy{
+  background:rgba(23,23,19,0.9);
+  border:1px solid rgba(240,236,224,0.08);
+  border-radius:34px;
+  padding:42px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.eyebrow{
+  color:var(--red);font-size:11px;letter-spacing:5px;text-transform:uppercase;
+  margin-bottom:18px;
+}
+.hero-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;font-size:clamp(42px,5vw,74px);
+  line-height:0.96;letter-spacing:-2px;
+}
+.hero-desc{
+  margin-top:24px;
+  color:rgba(240,236,224,0.74);
+  font-size:18px;line-height:1.7;
+  max-width:32ch;
+}
+.hero-meta{
+  margin-top:34px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+.meta-box{
+  background:rgba(240,236,224,0.04);
+  border:1px solid rgba(240,236,224,0.08);
+  border-radius:18px;padding:18px 16px;
+}
+.meta-label{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);
+}
+.meta-value{
+  margin-top:10px;font-size:18px;font-weight:600;color:var(--cream);
+}
+.hero-actions{
+  display:flex;gap:16px;flex-wrap:wrap;margin-top:36px;
+}
+.hero-btn{
+  padding:16px 22px;border-radius:999px;
+  background:var(--red);color:var(--cream);
+}
+.hero-btn.alt{
+  background:transparent;
+  border:1px solid rgba(240,236,224,0.14);
+  color:var(--cream);
+}
+.content{
+  margin-top:34px;
+  display:grid;grid-template-columns:1fr 340px;
+  gap:34px;
+}
+.panel{
+  background:rgba(23,23,19,0.88);
+  border:1px solid rgba(240,236,224,0.08);
+  border-radius:28px;
+  padding:34px;
+}
+.section-title{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-size:30px;font-weight:700;letter-spacing:-1px;
+  margin-bottom:20px;
+}
+.overview{
+  color:rgba(240,236,224,0.74);
+  line-height:1.9;font-size:17px;
+}
+.bullet-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;margin-top:24px;
+}
+.bullet-card{
+  background:rgba(240,236,224,0.03);
+  border:1px solid rgba(240,236,224,0.08);
+  border-radius:20px;padding:20px;
+}
+.bullet-card h3{
+  font-size:17px;margin-bottom:8px;color:var(--cream);
+}
+.bullet-card p{
+  font-size:14px;line-height:1.7;color:var(--gray);
+}
+.info-list{
+  list-style:none;display:flex;flex-direction:column;gap:14px;
+}
+.info-list li{
+  padding:16px 0;border-bottom:1px solid rgba(240,236,224,0.08);
+}
+.info-list li:last-child{border-bottom:none;}
+.info-label{
+  display:block;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);
+  margin-bottom:8px;
+}
+.info-value{
+  color:var(--cream);font-size:17px;line-height:1.6;
+}
+.cta-box{
+  margin-top:24px;padding:22px;border-radius:22px;
+  background:linear-gradient(135deg,rgba(217,79,43,0.18),rgba(217,79,43,0.04));
+}
+.cta-box p{
+  color:rgba(240,236,224,0.74);line-height:1.7;margin:10px 0 18px;
+}
+@media(max-width:1024px){
+  .topbar{padding:20px 16px;flex-wrap:wrap;gap:12px;}
+  .brand{display:none;}
+  .page-toggle{display:flex;margin-left:auto;}
+  .topbar.menu-open .page-menu{display:flex;}
+  .page{width:min(100%,calc(100% - 28px));}
+  .hero{grid-template-columns:1fr;}
+  .hero-media{min-height:360px;}
+  .content{grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+  .page{width:min(100%,calc(100% - 24px));padding:28px 0 64px;}
+  .hero-copy,.panel{padding:24px;}
+  .hero-meta{grid-template-columns:1fr;}
+  .bullet-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:42px;}
+  .hero-desc{max-width:none;font-size:16px;}
+  .hero-btn{width:100%;justify-content:center;}
+  .back-link{font-size:11px;letter-spacing:2px;}
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="runner-box">
+    <svg class="runner-svg" viewBox="0 0 100 100">
+      <circle cx="55" cy="25" r="5" fill="var(--red)" stroke="none"/>
+      <path class="r-body" d="M55 30 L50 60" />
+      <path class="r-arm-b" d="M53 35 L65 50" />
+      <path class="r-arm-f" d="M53 35 L40 50" />
+      <path class="r-leg-b" d="M50 60 L65 85" />
+      <path class="r-leg-f" d="M50 60 L35 85" />
+    </svg>
+  </div>
+  <div class="loader-msg">IRONFORGE GYM</div>
+</div>
+
+  <div class="topbar">
+
+    <a class="back-link" href="programs.html" data-page-link="Programs">← Back</a>
+    
+    <ul class="nav-links">
+      <li><a href="index.html" data-page-link="Home">Home</a></li>
+      <li><a href="about.html" data-page-link="About Us">About Us</a></li>
+      <li><a href="programs.html" data-page-link="Programs">Programs</a></li>
+      <li><a href="equipment.html" data-page-link="Explore Equipment">Explore Equipment</a></li>
+      <li><a href="pricing.html" data-page-link="Pricing">Pricing</a></li>
+      <li><a href="contact.html" data-page-link="Contact">Contact</a></li>
+    </ul>
+
+    <a class="brand" href="index.html" data-page-link="Home">IRONFORGE</a>
+    <button class="page-toggle" id="pageToggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="page-menu" id="pageMenu">
+      <a href="index.html" data-page-link="Home">Home</a>
+      <a href="about.html" data-page-link="About Us">About Us</a>
+      <a href="programs.html" data-page-link="Programs">Programs</a>
+      <a href="equipment.html" data-page-link="Explore Equipment">Explore Equipment</a>
+      <a href="pricing.html" data-page-link="Pricing">Pricing</a>
+      <a href="contact.html" data-page-link="Contact">Contact</a>
+    </div>
+  </div>
+  <div class="page-pop" id="pagePop" aria-hidden="true"><div class="page-pop-card"><div class="page-pop-label">Opening Page</div><div class="page-pop-title" id="pagePopTitle">Loading...</div></div></div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-media">
+        <img id="heroImage" src="" alt="Program image"/>
+      </div>
+      <div class="hero-copy">
+        <div>
+          <div class="eyebrow" id="eyebrow">Signature Program</div>
+          <h1 class="hero-title" id="title"></h1>
+          <p class="hero-desc" id="desc"></p>
+          <div class="hero-meta">
+            <div class="meta-box">
+              <div class="meta-label">Level</div>
+              <div class="meta-value" id="level"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Duration</div>
+              <div class="meta-value" id="duration"></div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">Focus</div>
+              <div class="meta-value" id="focus"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a class="hero-btn" href="index.html#pricing">See Membership</a>
+          <a class="hero-btn alt" href="index.html#cta">Contact Us</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="panel">
+        <h2 class="section-title">Program Overview</h2>
+        <p class="overview" id="overview"></p>
+        <div class="bullet-grid" id="highlights"></div>
+      </div>
+
+      <aside class="panel">
+        <h2 class="section-title">Quick Details</h2>
+        <ul class="info-list">
+          <li>
+            <span class="info-label">Schedule</span>
+            <span class="info-value" id="schedule"></span>
+          </li>
+          <li>
+            <span class="info-label">Coach Support</span>
+            <span class="info-value" id="coach"></span>
+          </li>
+          <li>
+            <span class="info-label">Best For</span>
+            <span class="info-value" id="bestFor"></span>
+          </li>
+        </ul>
+        <div class="cta-box">
+          <div class="info-label">Need Help Choosing?</div>
+          <p>Visit the gym or contact our team. We will guide you to the right program based on your goal and fitness level.</p>
+          <a class="hero-btn" href="index.html#cta">Talk to Our Team</a>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+<script>
+const programs={
+  'cardio':{
+    name:'Cardio',
+    desc:'Boost endurance and burn calories with guided treadmill, cycling, and conditioning workouts.',
+    image:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80',
+    level:'Beginner Friendly',
+    duration:'45-60 min',
+    focus:'Stamina',
+    overview:'Our Cardio program is designed for members who want better endurance, fat loss, and stronger heart health. Sessions mix treadmill intervals, cycling, rower work, and conditioning circuits so each workout feels challenging without becoming repetitive.',
+    schedule:'Mon to Sat, 6 AM to 9 PM',
+    coach:'Floor coach guidance with progress tracking',
+    bestFor:'Weight loss, stamina, active lifestyle',
+    highlights:[
+      {title:'Endurance Build',text:'Structured interval blocks improve stamina step by step.'},
+      {title:'Calorie Burn',text:'High-energy sessions help support fat loss goals.'},
+      {title:'Machine Variety',text:'Treadmill, bike, rower, and circuit combinations keep workouts fresh.'},
+      {title:'Safe Progression',text:'Intensity can be adjusted easily for beginners and returning members.'}
+    ]
+  },
+  'muscle-strengthening':{
+    name:'Muscle Strengthening',
+    desc:'Build strength and tone with progressive resistance training, free weights, and machine work.',
+    image:'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1400&q=80',
+    level:'All Levels',
+    duration:'60-75 min',
+    focus:'Strength',
+    overview:'This program focuses on total-body strength development using a smart mix of barbells, dumbbells, cables, and machines. Whether your goal is muscle gain, toning, or better everyday strength, the program gives you a clear path to progress.',
+    schedule:'Mon to Sat, batches from 5 AM',
+    coach:'Form correction and load progression support',
+    bestFor:'Muscle gain, body recomposition, strength base',
+    highlights:[
+      {title:'Progressive Overload',text:'Track weights and reps to keep getting stronger week after week.'},
+      {title:'Better Technique',text:'Learn proper form for safe and efficient lifting.'},
+      {title:'Balanced Training',text:'Push, pull, legs, and core all get structured attention.'},
+      {title:'Visible Results',text:'Great choice for members who want more tone and definition.'}
+    ]
+  },
+  'crossfit':{
+    name:'CrossFit',
+    desc:'Improve total-body fitness with high-intensity circuits, ropes, sleds, and functional training.',
+    image:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1400&q=80',
+    level:'Intermediate',
+    duration:'45-60 min',
+    focus:'Conditioning',
+    overview:'CrossFit at IronForge combines functional movement, explosive drills, and intense circuits into one energetic training style. You will improve endurance, athletic power, agility, and mental toughness while training in a motivating group setup.',
+    schedule:'Mon, Wed, Fri, 6 AM / 6 PM',
+    coach:'Coach-led timed circuits and movement scaling',
+    bestFor:'Functional fitness, fat loss, athletic training',
+    highlights:[
+      {title:'High Intensity',text:'Fast-paced sessions deliver strong conditioning benefits.'},
+      {title:'Functional Moves',text:'Battle ropes, sleds, jumps, and loaded carries improve real-world strength.'},
+      {title:'Group Energy',text:'Train with others and stay motivated through every round.'},
+      {title:'Scalable Format',text:'Exercises can be adapted based on fitness level and mobility.'}
+    ]
+  },
+  'group-training':{
+    name:'Group Training',
+    desc:'Join motivating coach-led sessions that improve accountability, consistency, and energy.',
+    image:'https://images.unsplash.com/photo-1571019613914-85f342c55f55?auto=format&fit=crop&w=1400&q=80',
+    level:'Beginner to Intermediate',
+    duration:'50 min',
+    focus:'Consistency',
+    overview:'Group Training is ideal if you stay motivated when you train with others. These sessions combine bodyweight movements, strength blocks, cardio finishers, and coach-led energy so you can stay consistent and enjoy the process.',
+    schedule:'Daily, multiple batch timings',
+    coach:'Dedicated group instructor in every class',
+    bestFor:'Routine building, motivation, community training',
+    highlights:[
+      {title:'Accountability',text:'Scheduled group classes help you stay regular.'},
+      {title:'Coached Sessions',text:'Every workout is supervised for better form and pace.'},
+      {title:'Friendly Energy',text:'Perfect if solo workouts feel boring or inconsistent.'},
+      {title:'Full-Body Training',text:'Balanced format covers strength, mobility, and conditioning.'}
+    ]
+  },
+  'zumba':{
+    name:'Zumba',
+    desc:'Dance your way to fitness with upbeat choreography sessions that make cardio fun and social.',
+    image:'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1400&q=80',
+    level:'Beginner Friendly',
+    duration:'45 min',
+    focus:'Fun Cardio',
+    overview:'Zumba is a high-energy dance fitness class built around music, movement, and feel-good intensity. It is perfect for members who want a joyful way to burn calories, move more, and stay active without the pressure of traditional gym workouts.',
+    schedule:'Tue, Thu, Sat, evening batches',
+    coach:'Choreography-led sessions with simple routines',
+    bestFor:'Cardio, enjoyment, beginner confidence',
+    highlights:[
+      {title:'Dance Fitness',text:'Burn calories while moving to easy-to-follow routines.'},
+      {title:'Stress Relief',text:'Music and movement make workouts feel lighter and fun.'},
+      {title:'No Experience Needed',text:'You do not need prior dance skill to join.'},
+      {title:'Great Community',text:'Popular choice for members who love social workout sessions.'}
+    ]
+  },
+  'yoga':{
+    name:'Yoga',
+    desc:'Find balance, flexibility, and recovery support through guided yoga and mindful breathing.',
+    image:'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1400&q=80',
+    level:'All Levels',
+    duration:'45-60 min',
+    focus:'Mobility',
+    overview:'Yoga sessions at IronForge help you recover, improve flexibility, reduce stress, and create better body awareness. The classes blend stretching, breathing control, posture work, and calm focus, making them a valuable balance to strength or cardio training.',
+    schedule:'Daily morning and evening sessions',
+    coach:'Guided posture correction and breathing cues',
+    bestFor:'Flexibility, recovery, stress management',
+    highlights:[
+      {title:'Better Mobility',text:'Improve flexibility and joint movement over time.'},
+      {title:'Recovery Support',text:'Helps reduce stiffness from strength and cardio sessions.'},
+      {title:'Mind-Body Focus',text:'Breath work and posture awareness improve overall control.'},
+      {title:'Calm Training',text:'Ideal for members who want a lower-impact but valuable session.'}
+    ]
+  }
+};
+
+const params=new URLSearchParams(window.location.search);
+const type=params.get('type');
+const selected=programs[type] || programs['cardio'];
+const pageTopbar=document.querySelector('.topbar');
+const pageToggle=document.getElementById('pageToggle');
+const pageMenuLinks=document.querySelectorAll('#pageMenu a');
+
+document.title=`IRONFORGE | ${selected.name}`;
+document.getElementById('title').textContent=selected.name;
+document.getElementById('desc').textContent=selected.desc;
+document.getElementById('heroImage').src=selected.image;
+document.getElementById('heroImage').alt=selected.name;
+document.getElementById('level').textContent=selected.level;
+document.getElementById('duration').textContent=selected.duration;
+document.getElementById('focus').textContent=selected.focus;
+document.getElementById('overview').textContent=selected.overview;
+document.getElementById('schedule').textContent=selected.schedule;
+document.getElementById('coach').textContent=selected.coach;
+document.getElementById('bestFor').textContent=selected.bestFor;
+document.getElementById('highlights').innerHTML=selected.highlights.map(item=>`
+  <article class="bullet-card">
+    <h3>${item.title}</h3>
+    <p>${item.text}</p>
+  </article>
+`).join('');
+
+const pagePop=document.getElementById('pagePop');
+const pagePopTitle=document.getElementById('pagePopTitle');
+if(pageTopbar && pageToggle){
+  pageToggle.addEventListener('click',()=>{
+    const isOpen=pageTopbar.classList.toggle('menu-open');
+    pageToggle.setAttribute('aria-expanded',String(isOpen));
+  });
+  pageMenuLinks.forEach(link=>{
+    link.addEventListener('click',()=>{
+      pageTopbar.classList.remove('menu-open');
+      pageToggle.setAttribute('aria-expanded','false');
+    });
+  });
+}
+document.querySelectorAll('[data-page-link]').forEach(link=>{
+  link.addEventListener('click',e=>{
+    const href=link.getAttribute('href'); if(!href){return;}
+    e.preventDefault(); pagePopTitle.textContent=link.dataset.pageLink||link.textContent.trim();
+    const ldr = document.getElementById('loader');
+    if(ldr) ldr.classList.remove('hidden');
+    pagePop.classList.add('show'); pagePop.setAttribute('aria-hidden','false');
+    setTimeout(()=>{ window.location.href=href; },700);
+  });
+});
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hidden'),700);
+});
+
+window.addEventListener('pageshow',(e)=>{
+  if(pagePop){
+    pagePop.classList.remove('show');
+    pagePop.setAttribute('aria-hidden','true');
+  }
+});
+</script>
+</body>
+</html>

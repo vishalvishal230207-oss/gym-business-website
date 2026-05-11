@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IRONFORGE | About Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a08;
+  --cream:#f0ece0;
+  --red:#d94f2b;
+  --dim:#171713;
+  --gray:#9a9688;
+  --soft:#22221c;
+}
+body{
+  font-family:'Cabinet Grotesk',sans-serif;
+  background:radial-gradient(circle at top,#171713 0%,#0a0a08 55%);
+  color:var(--cream);
+  overflow-x:hidden;
+}
+a{text-decoration:none;color:inherit;}
+.topbar{
+  position:sticky;top:0;z-index:10;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:24px 60px;
+  background:rgba(10,10,8,0.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(240,236,224,0.08);
+}
+.brand{font-weight:700;font-size:18px;letter-spacing:4px;text-transform:uppercase;}
+.back-link{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--cream);
+  padding:10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(217,79,43,0.42);
+  background:rgba(217,79,43,0.14);
+  box-shadow:inset 0 0 0 1px rgba(217,79,43,0.08);
+}
+.page-toggle{
+  display:none;
+  width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(240,236,224,0.12);
+  background:rgba(10,10,8,0.55);
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  cursor:pointer;
+}
+.page-toggle span{
+  width:18px;height:2px;border-radius:999px;background:var(--cream);
+  transition:transform .25s ease,opacity .25s ease;
+}
+.topbar.menu-open .page-toggle span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.topbar.menu-open .page-toggle span:nth-child(2){opacity:0;}
+.topbar.menu-open .page-toggle span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.page-menu{
+  display:none;
+  position:absolute;
+  top:82px;left:16px;right:16px;
+  padding:14px;border-radius:22px;
+  background:rgba(10,10,8,0.94);
+  border:1px solid rgba(240,236,224,0.08);
+  backdrop-filter:blur(12px);
+  flex-direction:column;gap:8px;
+}
+.page-menu a{
+  display:block;padding:14px 16px;border-radius:16px;
+  background:rgba(240,236,224,0.04);
+  font-size:12px;letter-spacing:2px;text-transform:uppercase;
+}
+.nav-links{
+  display:flex;gap:12px;list-style:none;
+  padding:8px 12px;
+  border:1px solid rgba(240,236,224,0.1);
+  border-radius:999px;
+  background:rgba(10,10,8,0.42);
+}
+.nav-links a{
+  font-size:11px;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(240,236,224,0.82);
+  text-decoration:none;
+  padding:8px 12px;
+  border-radius:999px;
+  transition:all .2s;
+}
+.nav-links a:hover{
+  color:var(--cream);
+  background:rgba(217,79,43,0.18);
+  box-shadow:inset 0 0 0 1px rgba(217,79,43,0.28);
+}
+@media(max-width:1024px){
+  .nav-links{display:none;}
+}
+/* UNIFIED RUNNER LOADER */
+#loader{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;opacity:1;visibility:visible;
+  transition:opacity 0.4s ease,visibility 0.4s;
+}
+#loader.hidden{opacity:0;visibility:hidden;}
+.runner-box{width:100px;height:100px;display:flex;align-items:center;justify-content:center;}
+.runner-svg{width:80px;height:80px;stroke:var(--red);stroke-width:4;fill:none;stroke-linecap:round;}
+.r-leg-f{animation:r-f 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-leg-b{animation:r-b 0.6s infinite alternate ease-in-out;transform-origin:50% 65%;}
+.r-arm-f{animation:s-f 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-arm-b{animation:s-b 0.6s infinite alternate ease-in-out;transform-origin:50% 45%;}
+.r-body{animation:bob 0.3s infinite alternate ease-in-out;}
+@keyframes r-f{0%{transform:rotate(-35deg);}100%{transform:rotate(45deg);}}
+@keyframes r-b{0%{transform:rotate(45deg);}100%{transform:rotate(-35deg);}}
+@keyframes s-f{0%{transform:rotate(50deg);}100%{transform:rotate(-40deg);}}
+@keyframes s-b{0%{transform:rotate(-40deg);}100%{transform:rotate(50deg);}}
+@keyframes bob{from{transform:translateY(0);}to{transform:translateY(3px);}}
+.loader-msg{margin-top:24px;font-family:'Cabinet Grotesk',sans-serif;font-size:11px;letter-spacing:5px;color:var(--red);text-transform:uppercase;}
+
+.page-pop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,10,8,0.34);backdrop-filter:blur(10px);z-index:1200;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+
+.page-pop.show{opacity:1;pointer-events:auto;}
+.page-pop-card{min-width:260px;max-width:90vw;padding:18px 22px;border-radius:22px;border:1px solid rgba(240,236,224,0.12);background:rgba(18,18,15,0.94);box-shadow:0 24px 50px rgba(0,0,0,0.28);transform:translateY(10px) scale(.96);transition:transform .28s ease;}
+.page-pop.show .page-pop-card{transform:translateY(0) scale(1);}
+.page-pop-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--red);}
+.page-pop-title{margin-top:10px;font-size:28px;letter-spacing:-1px;}
+.page{width:min(1180px,calc(100% - 40px));margin:0 auto;padding:40px 0 80px;}
+.hero{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:stretch;
+}
+.hero-copy,.panel{
+  background:rgba(23,23,19,0.88);
+  border:1px solid rgba(240,236,224,0.08);
+  border-radius:30px;
+}
+.hero-copy{padding:42px;}
+.eyebrow{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--red);}
+.title{
+  margin-top:18px;
+  font-size:clamp(42px,6vw,80px);line-height:0.96;letter-spacing:-2px;font-weight:700;
+}
+.body{
+  margin-top:24px;max-width:36ch;
+  color:rgba(240,236,224,0.76);font-size:18px;line-height:1.8;
+}
+.hero-media{min-height:520px;border-radius:30px;overflow:hidden;position:relative;background:var(--soft);}
+.hero-media img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(0.7);}
+.hero-media::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,10,8,0.72),rgba(10,10,8,0.12));
+}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:32px;}
+.panel{padding:28px;}
+.panel h2{font-size:24px;letter-spacing:-1px;margin-bottom:14px;}
+.panel p,.panel li{color:var(--gray);line-height:1.8;font-size:15px;}
+.panel ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;margin-top:32px;}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.stat{
+  padding:24px;border-radius:24px;background:rgba(240,236,224,0.03);
+  border:1px solid rgba(240,236,224,0.08);
+}
+.stat strong{display:block;font-size:38px;letter-spacing:-2px;color:var(--cream);}
+.stat span{display:block;margin-top:10px;color:var(--gray);font-size:14px;line-height:1.6;}
+@media(max-width:960px){
+  .topbar{padding:20px 16px;gap:10px;}
+  .brand{display:none;}
+  .page-toggle{display:flex;margin-left:auto;}
+  .page-menu{display:none;}
+  .topbar.menu-open .page-menu{display:flex;}
+  .page{width:min(100%,calc(100% - 24px));padding:28px 0 64px;}
+  .hero-copy,.panel{padding:24px;}
+  .title{font-size:clamp(36px,11vw,56px);}
+  .body{font-size:16px;max-width:none;}
+  .hero-media{min-height:300px;}
+  .hero,.two-col,.grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="runner-box">
+    <svg class="runner-svg" viewBox="0 0 100 100">
+      <circle cx="55" cy="25" r="5" fill="var(--red)" stroke="none"/>
+      <path class="r-body" d="M55 30 L50 60" />
+      <path class="r-arm-b" d="M53 35 L65 50" />
+      <path class="r-arm-f" d="M53 35 L40 50" />
+      <path class="r-leg-b" d="M50 60 L65 85" />
+      <path class="r-leg-f" d="M50 60 L35 85" />
+    </svg>
+  </div>
+  <div class="loader-msg">IRONFORGE GYM</div>
+</div>
+
+  <div class="topbar">
+
+    <a class="back-link" href="index.html" data-page-link="Home">← Back</a>
+    
+    <ul class="nav-links">
+      <li><a href="index.html" data-page-link="Home">Home</a></li>
+      <li><a href="about.html" data-page-link="About Us">About Us</a></li>
+      <li><a href="programs.html" data-page-link="Programs">Programs</a></li>
+      <li><a href="equipment.html" data-page-link="Explore Equipment">Explore Equipment</a></li>
+      <li><a href="pricing.html" data-page-link="Pricing">Pricing</a></li>
+      <li><a href="contact.html" data-page-link="Contact">Contact</a></li>
+    </ul>
+
+    <a class="brand" href="index.html" data-page-link="Home">IRONFORGE</a>
+    <button class="page-toggle" id="pageToggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="page-menu" id="pageMenu">
+      <a href="index.html" data-page-link="Home">Home</a>
+      <a href="about.html" data-page-link="About Us">About Us</a>
+      <a href="programs.html" data-page-link="Programs">Programs</a>
+      <a href="equipment.html" data-page-link="Explore Equipment">Explore Equipment</a>
+      <a href="pricing.html" data-page-link="Pricing">Pricing</a>
+      <a href="contact.html" data-page-link="Contact">Contact</a>
+    </div>
+  </div>
+  <div class="page-pop" id="pagePop" aria-hidden="true"><div class="page-pop-card"><div class="page-pop-label">Opening Page</div><div class="page-pop-title" id="pagePopTitle">Loading...</div></div></div>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">About Us</div>
+        <h1 class="title">Built for people who want more than just a gym.</h1>
+        <p class="body">IRONFORGE is a modern training space made for strength, endurance, recovery, and consistency. We focus on quality equipment, expert guidance, and a motivating atmosphere that helps members stay serious about results.</p>
+      </div>
+      <div class="hero-media">
+        <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1400&q=80" alt="Gym interior"/>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>Our Mission</h2>
+        <p>We want every member to feel strong, supported, and proud of the work they put in. From beginner to athlete, the goal is simple: real progress with the right environment.</p>
+      </article>
+      <article class="panel">
+        <h2>What We Offer</h2>
+        <ul>
+          <li>World-class strength and cardio equipment</li>
+          <li>Group training, CrossFit, Zumba, and Yoga classes</li>
+          <li>Coaching support and structured training plans</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h2>Why Members Stay</h2>
+        <p>People stay because the space feels premium, the workouts stay challenging, and the coaching keeps them accountable without making things complicated.</p>
+      </article>
+    </section>
+
+    <section class="two-col">
+      <article class="panel">
+        <h2>The IRONFORGE Experience</h2>
+        <p>Our training floor is designed to balance intensity with comfort. You get a clean layout, good energy, recovery options, and sessions that fit multiple goals from fat loss to muscle building.</p>
+        <p style="margin-top:16px;">Whether someone wants solo training, coached group sessions, or a full program plan, we make sure the experience feels clear, premium, and motivating.</p>
+      </article>
+      <div class="stats">
+        <div class="stat">
+          <strong>24/7</strong>
+          <span>Gym access for members who train early, late, or anytime in between.</span>
+        </div>
+        <div class="stat">
+          <strong>6+</strong>
+          <span>Core program categories covering strength, cardio, mobility, and functional training.</span>
+        </div>
+        <div class="stat">
+          <strong>365</strong>
+          <span>Year-round consistency with a setup made to keep members moving.</span>
+        </div>
+        <div class="stat">
+          <strong>1 Goal</strong>
+          <span>Help every member make visible, measurable progress with confidence.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+<script>
+const pagePop=document.getElementById('pagePop');
+const pagePopTitle=document.getElementById('pagePopTitle');
+const pageTopbar=document.querySelector('.topbar');
+const pageToggle=document.getElementById('pageToggle');
+const pageMenuLinks=document.querySelectorAll('#pageMenu a');
+if(pageTopbar && pageToggle){
+  pageToggle.addEventListener('click',()=>{
+    const isOpen=pageTopbar.classList.toggle('menu-open');
+    pageToggle.setAttribute('aria-expanded',String(isOpen));
+  });
+  pageMenuLinks.forEach(link=>{
+    link.addEventListener('click',()=>{
+      pageTopbar.classList.remove('menu-open');
+      pageToggle.setAttribute('aria-expanded','false');
+    });
+  });
+}
+document.querySelectorAll('[data-page-link]').forEach(link=>{
+  link.addEventListener('click',e=>{
+    const href=link.getAttribute('href'); if(!href){return;}
+    e.preventDefault(); pagePopTitle.textContent=link.dataset.pageLink||link.textContent.trim();
+    const ldr = document.getElementById('loader');
+    if(ldr) ldr.classList.remove('hidden');
+    pagePop.classList.add('show'); pagePop.setAttribute('aria-hidden','false');
+    setTimeout(()=>{ window.location.href=href; },700);
+  });
+});
+window.addEventListener('load',()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hidden'),700);
+});
+
+window.addEventListener('pageshow',(e)=>{
+  if(pagePop){
+    pagePop.classList.remove('show');
+    pagePop.setAttribute('aria-hidden','true');
+  }
+});
+</script>
+</body>
+</html>
